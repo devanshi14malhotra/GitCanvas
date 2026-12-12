@@ -14,20 +14,27 @@ def levels_from_cells(cells, max_count):
         if cell.get("is_future"):
             levels.append(None)
             continue
-        count = cell.get("count", 0)
-        if count <= 0 or max_count == 0:
-            levels.append(0)
-            continue
-        ratio = count / max_count
-        if ratio <= 0.25:
-            levels.append(1)
-        elif ratio <= 0.5:
-            levels.append(2)
-        elif ratio <= 0.75:
-            levels.append(3)
-        else:
-            levels.append(4)
+        levels.append(contribution_level(cell.get("count", 0), max_count))
     return levels
+
+
+def contribution_level(count, max_count):
+    """Map a contribution count to its normalized intensity level (0-4)."""
+    if count <= 0 or max_count == 0:
+        return 0
+    ratio = count / max_count
+    if ratio <= 0.25:
+        return 1
+    if ratio <= 0.5:
+        return 2
+    if ratio <= 0.75:
+        return 3
+    return 4
+
+
+def contribution_palette(theme, default_palette):
+    """Return a theme's configured five-level contribution palette."""
+    return theme.get("contribution_palette", default_palette)
 
 
 def grid_positions(cols, rows, start_x, start_y, box_size, gap):

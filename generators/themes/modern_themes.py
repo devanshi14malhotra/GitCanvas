@@ -1,7 +1,13 @@
 """
 Neon and cyberpunk-themed contribution visualizations.
 """
-from .themes_base import levels_from_cells, grid_positions, weeks_to_cells, add_timeline_labels
+from .themes_base import (
+    add_timeline_labels,
+    contribution_palette,
+    grid_positions,
+    levels_from_cells,
+    weeks_to_cells,
+)
 
 
 def render_cyberpunk_theme(dwg, data, theme, weeks, cols, rows, max_date, width, height):
@@ -26,7 +32,10 @@ def render_cyberpunk_theme(dwg, data, theme, weeks, cols, rows, max_date, width,
     add_timeline_labels(dwg, weeks, cols, rows, start_x, start_y, box_size, gap, theme)
     
     # Neon blocks based on actual contribution levels
-    neon_colors = ["#1a1a2e", "#00ffff", "#00ff41", "#ff00ff", "#ff0080"]
+    neon_colors = contribution_palette(
+        theme,
+        ["#1a1a2e", "#00ffff", "#00ff41", "#ff00ff", "#ff0080"],
+    )
     
     for idx, (x, y) in enumerate(positions):
         level = levels[idx]
@@ -85,6 +94,7 @@ def render_ocean_theme(dwg, data, theme, weeks, cols, rows, max_date, width, hei
     add_timeline_labels(dwg, weeks, cols, rows, start_x, start_y, box_size, gap, theme)
     
     # Draw fish based on contribution intensity
+    palette = theme.get("contribution_palette")
     for idx, (x, y) in enumerate(positions):
         cell = cells[idx] if idx < len(cells) else None
         if not cell or cell.get("is_future"):
@@ -94,7 +104,7 @@ def render_ocean_theme(dwg, data, theme, weeks, cols, rows, max_date, width, hei
         if count <= 0:
             # Empty cell - small bubble
             dwg.add(dwg.circle(center=(x + 3, y + 3), r=1.4, 
-                             fill=theme.get("text_color", "#66ddaa"), opacity=0.5))
+                             fill=palette[0] if palette else theme.get("text_color", "#66ddaa"), opacity=0.5))
             continue
 
         # Fish size based on contribution intensity
@@ -103,7 +113,16 @@ def render_ocean_theme(dwg, data, theme, weeks, cols, rows, max_date, width, hei
         fish_h = 4 + int(4 * intensity)
         
         # Fish colors based on intensity
-        if intensity < 0.25:
+        if palette:
+            if intensity <= 0.25:
+                fish_color = palette[1]
+            elif intensity <= 0.5:
+                fish_color = palette[2]
+            elif intensity <= 0.75:
+                fish_color = palette[3]
+            else:
+                fish_color = palette[4]
+        elif intensity < 0.25:
             fish_color = "#5599cc"
         elif intensity < 0.5:
             fish_color = "#4488bb"

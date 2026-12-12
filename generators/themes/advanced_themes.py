@@ -290,7 +290,13 @@ def render_neural_theme(dwg, data, theme, weeks, cols, rows, max_date, width, he
 
 def render_default_theme(dwg, data, theme, weeks, cols, rows, max_date, width, height):
     """Render Default theme: classic GitHub-style grid."""
-    from .themes_base import levels_from_cells, grid_positions, weeks_to_cells, add_timeline_labels
+    from .themes_base import (
+        add_timeline_labels,
+        contribution_palette,
+        grid_positions,
+        levels_from_cells,
+        weeks_to_cells,
+    )
     
     # Just simple squares
     box_size = 7
@@ -304,7 +310,10 @@ def render_default_theme(dwg, data, theme, weeks, cols, rows, max_date, width, h
 
     add_timeline_labels(dwg, weeks, cols, rows, start_x, start_y, box_size, gap, theme)
 
-    colors = ["#161b22", "#0e4429", "#006d32", "#26a641", "#39d353"]
+    colors = contribution_palette(
+        theme,
+        ["#161b22", "#0e4429", "#006d32", "#26a641", "#39d353"],
+    )
 
     for idx, (x, y) in enumerate(positions):
         level = levels[idx]

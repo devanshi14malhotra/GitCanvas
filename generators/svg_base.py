@@ -232,16 +232,31 @@ def create_svg_base(theme_name, custom_colors, width, height, title_text, animat
     font_style = get_svg_font_style(theme.get("font_family"))
     if font_style:
         dwg.defs.add(dwg.style(font_style))
-    # Background with optional border pulse animation
-    bg_params = {
-        "insert": (0, 0), 
-        "size": ("100%", "100%"), 
-        "rx": 10, 
-        "ry": 10, 
-        "fill": theme["bg_color"], 
-        "stroke": theme["border_color"], 
-        "stroke_width": 2
-    }
+    if "background" in theme or "border" in theme:
+        draw_card_background(
+            dwg,
+            width,
+            height,
+            theme,
+            size=("100%", "100%"),
+            class_name="anim-fade-in" if animations_enabled else None,
+        )
+    else:
+        # Preserve the legacy base-card output for existing themes.
+        bg_params = {
+            "insert": (0, 0),
+            "size": ("100%", "100%"),
+            "rx": 10,
+            "ry": 10,
+            "fill": theme["bg_color"],
+            "stroke": theme["border_color"],
+            "stroke_width": 2,
+        }
+
+        if animations_enabled:
+            bg_params["class_"] = "anim-fade-in"
+
+        dwg.add(dwg.rect(**bg_params))
     
     # Title with animation
     title_params = {
@@ -253,24 +268,24 @@ def create_svg_base(theme_name, custom_colors, width, height, title_text, animat
     }
     
     if animations_enabled:
-        bg_params["class_"] = "anim-fade-in"
         title_params["class_"] = "anim-slide-up"
         
-    dwg.add(dwg.rect(**bg_params))
     dwg.add(dwg.text(title_text, **title_params))
     
     return dwg, theme
 
 
 def draw_card_background(dwg, width, height, theme, rx=10, ry=10,
-                         stroke_width=2, opacity=1.0):
+                         stroke_width=2, opacity=1.0, size=None,
+                         class_name=None):
     """
     Draw a standard rounded-rectangle card background.
 
     Supports legacy flat theme keys and declarative background and
     border configuration.
     """
-    size = (f"{width}px", f"{height}px") if isinstance(width, int) else ("100%", "100%")
+    if size is None:
+        size = (f"{width}px", f"{height}px") if isinstance(width, int) else ("100%", "100%")
 
     background = theme.get("background", {})
     border = theme.get("border", {})
@@ -320,16 +335,20 @@ def draw_card_background(dwg, width, height, theme, rx=10, ry=10,
     elif background_type == "solid" and background_colors:
         fill = background_colors[0]
 
-    dwg.add(dwg.rect(
-        insert=(0, 0),
-        size=size,
-        rx=rx,
-        ry=ry,
-        fill=fill,
-        stroke=border_color,
-        stroke_width=effective_stroke_width,
-        opacity=opacity,
-    ))
+    background_params = {"insert": (0, 0)}
+    background_params.update({
+        "size": size,
+        "rx": rx,
+        "ry": ry,
+        "fill": fill,
+        "stroke": border_color,
+        "stroke_width": effective_stroke_width,
+        "opacity": opacity,
+    })
+    if class_name:
+        background_params["class_"] = class_name
+
+    dwg.add(dwg.rect(**background_params))
 
 
 

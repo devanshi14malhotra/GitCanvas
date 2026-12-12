@@ -38,7 +38,7 @@ def draw_sakura_flower(dwg,cx,cy,size,color,opacity):
             fill_opacity = opacity
         ))
 
-def render(data):
+def render(data, contribution_palette=None):
     """
     Sakura/Japanese Theme
     contributions are Cherry blossom Flowers blooming on a Kyoto night sky.
@@ -48,6 +48,7 @@ def render(data):
     """
     width = 800
     height = 400
+    colors = contribution_palette or SAKURA_COLORS
     dwg = svgwrite.Drawing(size=("100%","100%"),viewBox=f"0 0 {width} {height}")
 
     #Background: Deep midnight blue - Kyoto night sky
@@ -147,15 +148,15 @@ def render(data):
         size = min(4+count*0.7,14)
 
         if count <= 2:
-            color = SAKURA_COLORS[0]
+            color = colors[0]
         elif count <= 5:
-            color = SAKURA_COLORS[1]
+            color = colors[1]
         elif count <= 10:
-            color = SAKURA_COLORS[2]
+            color = colors[2]
         elif count <= 15:
-            color = SAKURA_COLORS[3]
+            color = colors[3]
         else:
-            color = SAKURA_COLORS[4]
+            color = colors[4]
 
         opacity = min(0.5 + count*0.04, 1.0)
 

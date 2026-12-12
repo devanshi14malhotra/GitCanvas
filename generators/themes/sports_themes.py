@@ -1,7 +1,12 @@
 """
 Sports and athletic-themed contribution visualizations.
 """
-from .themes_base import levels_from_cells, grid_positions, weeks_to_cells, add_timeline_labels
+from .themes_base import (
+    add_timeline_labels,
+    grid_positions,
+    levels_from_cells,
+    weeks_to_cells,
+)
 
 
 def render_cricket_theme(dwg, data, theme, weeks, cols, rows, max_date, width, height):
@@ -36,6 +41,7 @@ def render_cricket_theme(dwg, data, theme, weeks, cols, rows, max_date, width, h
     add_timeline_labels(dwg, weeks, cols, rows, start_x, start_y, box_size, gap, theme)
     
     # Draw contribution grid with cricket scoring
+    palette = theme.get("contribution_palette")
     for idx, (x, y) in enumerate(positions):
         level = levels[idx]
         if level is None:
@@ -44,12 +50,12 @@ def render_cricket_theme(dwg, data, theme, weeks, cols, rows, max_date, width, h
         if level == 0:
             # Duck (out) - no contributions
             dwg.add(dwg.rect(insert=(x, y), size=(box_size, box_size), 
-                           fill="#8b4513", rx=1, opacity=0.3))
+                           fill=palette[0] if palette else "#8b4513", rx=1, opacity=0.3))
         else:
             # Runs: 1, 2, 4, 6 based on contribution levels
             colors = ["#90ee90", "#7fbf7f", "#ffd700", "#ff6b35"]
             scores = ["1", "2", "4", "6"]
-            fill_color = colors[min(level-1, 3)]
+            fill_color = palette[level] if palette else colors[min(level-1, 3)]
             score = scores[min(level-1, 3)]
             
             dwg.add(dwg.rect(insert=(x, y), size=(box_size, box_size), 
@@ -63,7 +69,9 @@ def render_cricket_theme(dwg, data, theme, weeks, cols, rows, max_date, width, h
             # Glow for sixes (highest contribution level)
             if level == 4:
                 dwg.add(dwg.rect(insert=(x-1, y-1), size=(box_size+2, box_size+2), 
-                               fill="none", stroke="#ff6b35", stroke_width=1, 
+                               fill="none",
+                               stroke=palette[4] if palette else "#ff6b35",
+                               stroke_width=1,
                                rx=2, opacity=0.5))
     
     # Cricket bat

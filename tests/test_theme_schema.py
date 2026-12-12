@@ -5,7 +5,7 @@ import unittest
 import svgwrite
 
 from generators.contrib_card import _palette_from_theme, draw_calendar_heatmap_card
-from generators.svg_base import draw_card_background
+from generators.svg_base import create_svg_base, draw_card_background
 from themes.theme_schema import normalize_theme, validate_theme
 
 
@@ -86,6 +86,34 @@ class ThemeSchemaTests(unittest.TestCase):
             },
         )
         self.assertNotIn("@keyframes heatmapFadeIn", svg_output)
+
+    def test_create_svg_base_applies_declarative_background_and_border(self):
+        drawing, _ = create_svg_base(
+            "Default",
+            {
+                "background": {
+                    "type": "gradient",
+                    "colors": ["#111111", "#333333"],
+                    "direction": "vertical",
+                },
+                "border": {
+                    "radius": 4,
+                    "width": 3,
+                    "color": "#abcdef",
+                },
+            },
+            200,
+            100,
+            "test",
+        )
+
+        svg_output = drawing.tostring()
+        self.assertIn("<linearGradient", svg_output)
+        self.assertIn('fill="url(#theme-background-gradient-', svg_output)
+        self.assertIn('stroke="#abcdef"', svg_output)
+        self.assertIn('stroke-width="3"', svg_output)
+        self.assertIn('rx="4"', svg_output)
+        self.assertIn('class="anim-fade-in"', svg_output)
 
 
 def test_multiple_gradient_backgrounds_have_unique_ids():

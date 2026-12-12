@@ -1,7 +1,12 @@
 """
 Space and cosmic-themed contribution visualizations.
 """
-from .themes_base import levels_from_cells, grid_positions, weeks_to_cells, add_timeline_labels
+from .themes_base import (
+    add_timeline_labels,
+    grid_positions,
+    levels_from_cells,
+    weeks_to_cells,
+)
 
 
 def render_space_theme(dwg, data, theme, weeks, cols, rows, max_date, width, height):
@@ -28,12 +33,19 @@ def render_space_theme(dwg, data, theme, weeks, cols, rows, max_date, width, hei
     positions = grid_positions(cols, rows, start_x, start_y, grid_size, gap)
 
     add_timeline_labels(dwg, weeks, cols, rows, start_x, start_y, grid_size, gap, theme)
+    palette = theme.get("contribution_palette")
 
     for idx, (sx, sy) in enumerate(positions):
         level = levels[idx]
         if level is None:
             continue
         if level == 0:
+            if palette:
+                dwg.add(dwg.circle(
+                    center=(sx + 5, sy + 5),
+                    r=1,
+                    fill=palette[0],
+                ))
             continue
         r = 1 + (level * 0.7)
         delay = (idx % 10) * 0.2
@@ -41,7 +53,7 @@ def render_space_theme(dwg, data, theme, weeks, cols, rows, max_date, width, hei
         star = dwg.circle(
             center=(sx + 5, sy + 5),
             r=r,
-            fill="white",
+            fill=palette[level] if palette else "white",
             class_="star",
             style=f"animation-delay: {delay}s"
         )
@@ -77,6 +89,7 @@ def render_marvel_theme(dwg, data, theme, weeks, cols, rows, max_date, width, he
     add_timeline_labels(dwg, weeks, cols, rows, start_x, start_y, box_size, gap, theme)
     
     # Infinity Stone colors (cycle through them for visual variety)
+    palette = theme.get("contribution_palette")
     stone_colors = [
         "#FFD700",  # Mind Stone (Yellow)
         "#FF0000",  # Reality Stone (Red)
@@ -94,7 +107,7 @@ def render_marvel_theme(dwg, data, theme, weeks, cols, rows, max_date, width, he
         
         # Cycle through stone colors based on column for cleaner pattern
         col = idx // 7  # rows = 7
-        stone_color = stone_colors[col % len(stone_colors)]
+        stone_color = palette[level] if palette else stone_colors[col % len(stone_colors)]
         center_x = x + box_size // 2
         center_y = y + box_size // 2
         

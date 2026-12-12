@@ -1,6 +1,8 @@
 import random
 import svgwrite
 
+from generators.themes.themes_base import contribution_level
+
 
 def render(data, theme, width=600, height=200):
     """
@@ -32,6 +34,8 @@ def render(data, theme, width=600, height=200):
     if not contributions:
         return dwg.tostring()
 
+    max_count = max((item.get("count", 0) for item in contributions), default=0)
+    palette = theme.get("contribution_palette")
     max_cols = 60
     cols = min(len(contributions), max_cols)
 
@@ -65,7 +69,11 @@ def render(data, theme, width=600, height=200):
             text = dwg.text(
                 char,
                 insert=(x, y_offset),
-                fill=theme.get("icon_color", "#00ff41"),
+                fill=(
+                    palette[contribution_level(count, max_count)]
+                    if palette
+                    else theme.get("icon_color", "#00ff41")
+                ),
                 font_size=12,
                 font_family="monospace",
                 text_anchor="middle",

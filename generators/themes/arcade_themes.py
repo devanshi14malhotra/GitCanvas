@@ -1,7 +1,13 @@
 """
 Gaming and arcade-style contribution themes.
 """
-from .themes_base import levels_from_cells, grid_positions, weeks_to_cells, add_timeline_labels
+from .themes_base import (
+    add_timeline_labels,
+    contribution_palette,
+    grid_positions,
+    levels_from_cells,
+    weeks_to_cells,
+)
 
 
 def render_gaming_theme(dwg, data, theme, weeks, cols, rows, max_date, width, height):
@@ -22,7 +28,10 @@ def render_gaming_theme(dwg, data, theme, weeks, cols, rows, max_date, width, he
                      fill=theme["text_color"], font_family="Courier New", font_size=16, font_weight="bold"))
     
     # Draw grid cells based on real contribution levels
-    colors = [theme["bg_color"], "#0e4429", "#006d32", "#26a641", "#39d353"]
+    colors = contribution_palette(
+        theme,
+        [theme["bg_color"], "#0e4429", "#006d32", "#26a641", "#39d353"],
+    )
     last_active_index = None
 
     for idx, (x, y) in enumerate(positions):
@@ -62,6 +71,10 @@ def render_pacman_theme(dwg, data, theme, weeks, cols, rows, max_date, width, he
     max_count = max((cell["count"] for cell in cells if not cell["is_future"]), default=0)
     levels = levels_from_cells(cells, max_count)
     positions = grid_positions(cols, rows, start_x, start_y, box_size, gap)
+    colors = contribution_palette(
+        theme,
+        ["#333333", "#4169e1", "#ff8c00", "#ffff00", "#ffb8ae"],
+    )
     
     add_timeline_labels(dwg, weeks, cols, rows, start_x, start_y, box_size, gap, theme)
     
@@ -76,17 +89,16 @@ def render_pacman_theme(dwg, data, theme, weeks, cols, rows, max_date, width, he
         
         if level == 0:
             # Empty space - small dot
-            dwg.add(dwg.circle(center=(center_x, center_y), r=1.5, fill="#333333"))
+            dwg.add(dwg.circle(center=(center_x, center_y), r=1.5, fill=colors[0]))
         elif level >= 4:
             # Power pellet (high activity)
-            dwg.add(dwg.circle(center=(center_x, center_y), r=4, fill="#ffb8ae"))
+            dwg.add(dwg.circle(center=(center_x, center_y), r=4, fill=colors[4]))
             # Pulsing effect
             dwg.add(dwg.circle(center=(center_x, center_y), r=5, fill="none", 
-                             stroke="#ffb8ae", stroke_width=1, opacity=0.5))
+                             stroke=colors[4], stroke_width=1, opacity=0.5))
         else:
             # Regular pellet - color based on level
-            colors = ["#4169e1", "#ff8c00", "#ffff00"]  # Blue, Orange, Yellow
-            dwg.add(dwg.circle(center=(center_x, center_y), r=3, fill=colors[level-1]))
+            dwg.add(dwg.circle(center=(center_x, center_y), r=3, fill=colors[level]))
     
     # Pac-Man character
     pacman_x = 15

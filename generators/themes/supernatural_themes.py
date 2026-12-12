@@ -3,7 +3,13 @@ Supernatural and dark-themed contribution visualizations.
 """
 import math
 import random
-from .themes_base import levels_from_cells, grid_positions, weeks_to_cells, add_timeline_labels
+from .themes_base import (
+    add_timeline_labels,
+    contribution_palette,
+    grid_positions,
+    levels_from_cells,
+    weeks_to_cells,
+)
 
 
 def render_stranger_things_theme(dwg, data, theme, weeks, cols, rows, max_date, width, height):
@@ -30,7 +36,10 @@ def render_stranger_things_theme(dwg, data, theme, weeks, cols, rows, max_date, 
     add_timeline_labels(dwg, weeks, cols, rows, start_x, start_y, box_size, gap, theme)
     
     # Red-tinted colors for Stranger Things theme
-    colors = ["#1a1a1a", "#8b0000", "#b22222", "#dc143c", "#ff0000"]
+    colors = contribution_palette(
+        theme,
+        ["#1a1a1a", "#8b0000", "#b22222", "#dc143c", "#ff0000"],
+    )
     
     for idx, (x, y) in enumerate(positions):
         level = levels[idx]
